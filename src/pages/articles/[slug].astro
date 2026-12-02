@@ -1,0 +1,124 @@
+---
+import { render } from "astro:content";
+import Page from "../../layouts/Page.astro";
+import Card from "../../components/Card.astro";
+import {
+  articles,
+  related,
+  author,
+  link,
+  topics,
+  themeUrl,
+  readingTime,
+  articleUrl,
+  channel,
+} from "../../lib/library";
+export async function getStaticPaths() {
+  return (await articles()).map((a) => ({
+    params: { slug: a.id },
+    props: { a },
+  }));
+}
+const { a } = Astro.props;
+const { Content, headings } = await render(a);
+const toc = headings.filter((h) => h.depth >= 2 && h.depth <= 3);
+const next = related(a, await articles());
+const desc = a.data.description;
+const articleAddress = new URL(articleUrl(a), Astro.site).href;
+const topicName = topics[a.data.topic].name;
+const topicPath = themeUrl(a.data.topic);
+const trail = [
+  { name: "Каталог статей", path: link("articles/") },
+  { name: topicName, path: topicPath },
+  { name: a.data.title, path: articleUrl(a) },
+];
+const schema = {
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Article",
+      headline: a.data.title,
+      description: desc,
+      author: { "@type": "Person", name: author, url: channel },
+      datePublished: a.data.published,
+      inLanguage: "ru",
+      mainEntityOfPage: articleAddress,
+      image: new URL(link("art/" + a.data.art + ".webp"), Astro.site).href,
+      articleSection: topicName,
+    },
+    {
+      "@type": "BreadcrumbList",
+      itemListElement: trail.map(({ name, path }, index) => ({
+        "@type": "ListItem",
+        position: index + 1,
+        name,
+        item: new URL(path, Astro.site).href,
+      })),
+    },
+  ],
+};
+---
+
+<Page
+  title={a.data.title}
+  searchTitle={a.data.searchTitle}
+  description={desc}
+  image={a.data.art}
+  kind="article"
+  schema={schema}
+>
+  <article class="reading" data-pagefind-body>
+    <header class="storyhead">
+      <nav class="breadcrumb" aria-label="Путь к статье" data-pagefind-ignore>
+        <a href={link("articles/")}>Каталог</a>
+        <span>/</span>
+        <a href={topicPath}>{topicName}</a>
+      </nav>
+      <h1 data-pagefind-meta="title">{a.data.title}</h1>
+      <div class="byline" data-pagefind-ignore>
+        {author}
+        <span>·</span>
+        {readingTime(a)}
+      </div>
+    </header>
+    <div class="reader-grid">
+      <aside data-pagefind-ignore>
+        {toc.length > 0 && (
+          <details class="toc">
+            <summary>Оглавление</summary>
+            <nav aria-label="Разделы статьи">
+              {toc.map((h) => (
+                <a class:list={{ "toc-subsection": h.depth === 3 }} href={"#" + h.slug}>{h.text}</a>
+              ))}
+            </nav>
+          </details>
+        )}
+      </aside>
+      <div class="prose">
+        <Content />
+      </div>
+    </div>
+  </article>
+  <div class="after-read">
+    {a.data.contexts?.length && (
+      <p class="contexts">Примеры в статье · {a.data.contexts.join(" · ")}</p>
+    )}
+    <a href={a.data.source || channel} data-tg="end-of-article">
+      {a.data.source ? "Оригинал в Telegram" : "Канал автора в Telegram"}
+    </a>
+  </div>
+  {next.length > 0 && (
+    <section class="related">
+      <h2>Читать дальше</h2>
+      <div class="grid">
+        {next.map((item) => (
+          <Card a={item} />
+        ))}
+      </div>
+    </section>
+  )}
+  <script>
+    const toc = document.querySelector<HTMLDetailsElement>(".toc");
+    if (toc && window.matchMedia("(min-width: 761px)").matches) toc.open = true;
+  </script>
+</Page>

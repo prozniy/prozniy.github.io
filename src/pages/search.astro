@@ -1,0 +1,154 @@
+---
+import Page from "../layouts/Page.astro";
+import { articles, link } from "../lib/library";
+const canSearch = (await articles()).length > 0;
+---
+
+<Page
+  title="Поиск по базе знаний"
+  description="Полнотекстовый поиск по авторским статьям Ивана Колесникова."
+  active="search"
+  noindex
+>
+  <section class="search-page">
+    <h1>Поиск по статьям</h1>
+    {canSearch ? (
+      <>
+        <form role="search" action={link("search/")} hidden>
+          <label for="q">Слово или фраза из статьи</label>
+          <div class="field">
+            <input
+              type="search"
+              id="q"
+              name="q"
+              placeholder="Например, привычка"
+              autocomplete="off"
+            />
+            <button>Найти</button>
+          </div>
+        </form>
+        <p id="status" role="status"></p>
+        <ol id="results"></ol>
+        <noscript>
+          Для поиска включите JavaScript или откройте{" "}
+          <a href={link("#catalog")}>каталог статей</a>.
+        </noscript>
+      </>
+    ) : (
+      <p class="search-empty">Поиск заработает, когда в базе появятся статьи.</p>
+    )}
+  </section>
+  {canSearch && <script
+    is:inline
+    define:vars={{ bundle: link("pagefind/pagefind.js"), catalog: link("#catalog") }}
+    type="module"
+  >
+    const input = document.querySelector("#q"),
+      status = document.querySelector("#status"),
+      results = document.querySelector("#results");
+    let generation = 0;
+    let timer;
+    let previousSearch = Promise.resolve();
+
+    const words = (value) =>
+      value.toLowerCase().replaceAll("ё", "е").match(/[\p{L}\p{N}]+/gu) ?? [];
+    const matchesQuery = (snippet, terms) => {
+      const significant = terms.filter((word) => word.length >= 4 || /^\d+$/.test(word));
+      if (!significant.length) return true;
+      return [...snippet.querySelectorAll("mark")].some((mark) =>
+        words(mark.textContent).some((word) =>
+          significant.some((term) => /^\d+$/.test(term)
+            ? word === term
+            : word.startsWith(term.slice(0, Math.max(3, Math.ceil(term.length / 2)))),
+          ),
+        ),
+      );
+    };
+
+    function showCatalog(message) {
+      const fallback = document.createElement("a");
+      fallback.href = catalog;
+      fallback.textContent = "Открыть каталог";
+      status.replaceChildren(message, " ", fallback);
+    }
+
+    const renderExcerpt = (value) => {
+      const fragment = document.createDocumentFragment();
+      const doc = new DOMParser().parseFromString(value, "text/html");
+      for (const node of doc.body.childNodes) {
+        if (node.nodeName === "MARK") {
+          const mark = document.createElement("mark");
+          mark.textContent = node.textContent;
+          fragment.append(mark);
+        } else fragment.append(node.textContent || "");
+      }
+      return fragment;
+    };
+    function run() {
+      const current = ++generation;
+      const query = input.value.trim();
+      const addr = new URL(location.href);
+      if (query) addr.searchParams.set("q", query);
+      else addr.searchParams.delete("q");
+      history.replaceState(null, "", addr);
+      results.replaceChildren();
+
+      const terms = words(query);
+      if (!terms.length) {
+        status.textContent = query ? "Введите слово или фразу из статьи." : "";
+        return;
+      }
+      status.textContent = "Ищем…";
+
+      // Pagefind reuses result fragments. Finish reading one query before starting the next.
+      previousSearch = previousSearch.then(async () => {
+        if (current !== generation) return;
+        try {
+          const api = await import(bundle);
+          const term = /^(?:«.*»|“.*”)$/.test(query) ? '"' + query.slice(1, -1) + '"' : query;
+          const answer = await api.search(term);
+          if (current !== generation) return;
+          const hits = await Promise.all(answer.results.map((item) => item.data()));
+          if (current !== generation) return;
+
+          const items = hits
+            .map((hit) => ({ ...hit, snippet: renderExcerpt(hit.excerpt) }))
+            .filter((hit) => matchesQuery(hit.snippet, terms));
+          if (!items.length) {
+            showCatalog("Совпадений нет. Попробуйте другое слово.");
+            return;
+          }
+          status.textContent = "Найдено статей: " + items.length;
+          for (const hit of items) {
+            const li = document.createElement("li");
+            const a = document.createElement("a");
+            const p = document.createElement("p");
+            a.href = hit.url;
+            a.textContent = hit.meta.title;
+            p.append(hit.snippet);
+            li.append(a, p);
+            results.append(li);
+          }
+        } catch {
+          if (current === generation) {
+            showCatalog("Поиск пока недоступен. Попробуйте ещё раз.");
+          }
+        }
+      });
+    }
+    const form = input.form;
+    form.hidden = false;
+    form.addEventListener("submit", (e) => {
+      e.preventDefault();
+      clearTimeout(timer);
+      run();
+    });
+    input.addEventListener("input", () => {
+      generation++;
+      clearTimeout(timer);
+      timer = setTimeout(run, 180);
+    });
+    input.value = new URL(location.href).searchParams.get("q") || "";
+    run();
+  </script>}
+</Page>

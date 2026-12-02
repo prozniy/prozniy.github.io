@@ -1,0 +1,121 @@
+---
+import "../styles/site.css";
+import { author, brand, channel, link, mainTitle, siteName } from "../lib/library";
+const {
+  title = brand,
+  searchTitle,
+  description,
+  kind = "website",
+  schema,
+  noindex = false,
+  image = "petlya",
+  active = "",
+} = Astro.props;
+const canonical = new URL(Astro.url.pathname, Astro.site);
+const shareImage = new URL(link("art/" + image + ".webp"), Astro.site);
+const documentTitle = title === brand
+  ? mainTitle + " — " + siteName
+  : (searchTitle || title) + " — " + author;
+const tgCounter = import.meta.env.PUBLIC_METRIKA_ID || "";
+const canIndex = process.env.PUBLICATION === "1" && !noindex;
+---
+
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{documentTitle}</title>
+    <meta name="description" content={description} />
+    <meta name="author" content={author} />
+    <meta
+      name="robots"
+      content={canIndex ? "max-image-preview:large" : "noindex, nofollow"}
+    />
+    {!noindex && <link rel="canonical" href={canonical} />}
+    <link rel="icon" href={link("mark.svg")} type="image/svg+xml" />
+    <meta property="og:locale" content="ru_RU" />
+    <meta property="og:type" content={kind} />
+    <meta property="og:site_name" content={brand} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    {!noindex && <meta property="og:url" content={canonical} />}
+    <meta property="og:image" content={shareImage} />
+    <meta name="twitter:card" content="summary_large_image" />
+    {schema && (
+      <script
+        type="application/ld+json"
+        set:html={JSON.stringify(schema).replace(/</g, "\\u003c")}
+      />
+    )}
+  </head>
+  <body
+    data-counter={canIndex && /^\d+$/.test(tgCounter) ? tgCounter : undefined}
+  >
+    <a class="skip" href="#main">
+      К содержанию
+    </a>
+    <header class="wrap top">
+      <a class="brand" href={link()} aria-label={siteName + ", главная"}>
+        <img alt="" width="34" height="34" src={link("mark.svg")} />
+        <span>
+          База знаний <b>Ивана Колесникова</b>
+        </span>
+      </a>
+      <nav aria-label="Основная навигация">
+        <a href={link("#catalog")}>Статьи</a>
+        <a
+          class="search-nav"
+          aria-label="Поиск по базе знаний"
+          aria-current={active === "search" ? "page" : undefined}
+          href={link("search/")}
+        >
+          <i aria-hidden="true"></i>
+          <span>Поиск</span>
+        </a>
+      </nav>
+    </header>
+    <main id="main" class="wrap" tabindex="-1">
+      <slot />
+    </main>
+    <footer class="wrap footer">
+      <a href={link()}>{mainTitle}</a>
+      <a href={channel} data-tg="footer">
+        Канал автора в Telegram
+      </a>
+    </footer>
+    <script>
+      const id = document.body.dataset.counter;
+      if (id) {
+        const w = window as any;
+        w.ym =
+          w.ym ||
+          function (...args: any[]) {
+            (w.ym.a ||= []).push(args);
+          };
+        w.ym.l = Date.now();
+        const script = document.createElement("script");
+        script.async = true;
+        script.src = "https://mc.yandex.ru/metrika/tag.js";
+        document.head.append(script);
+        w.ym(Number(id), "init", {
+          clickmap: false,
+          trackLinks: false,
+          webvisor: false,
+        });
+      }
+      document.addEventListener("click", (event) => {
+        const a = event.target instanceof Element && event.target.closest("a");
+        if (!a || a.hostname !== "t.me") return;
+        const detail = {
+          page: location.pathname,
+          placement: a.dataset.tg || "article",
+          destination: a.pathname,
+        };
+        window.dispatchEvent(new CustomEvent("telegram_click", { detail }));
+        if (id)
+          (window as any).ym(Number(id), "reachGoal", "telegram_click", detail);
+      });
+    </script>
+  </body>
+</html>

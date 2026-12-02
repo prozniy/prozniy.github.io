@@ -1,0 +1,30 @@
+---
+import {
+  articleUrl,
+  link,
+  readingTime,
+  topics,
+  type Article,
+} from "../lib/library";
+const { a } = Astro.props as { a: Article };
+---
+
+<article class="card">
+  <a href={articleUrl(a)}>
+    <img
+      width="700"
+      height="370"
+      loading="lazy"
+      src={link("art/" + a.data.art + ".webp")}
+      alt=""
+    />
+    <div class="card-text">
+      <div class="meta">
+        <span>{topics[a.data.topic].name}</span>
+        <span>{readingTime(a)}</span>
+      </div>
+      <h3>{a.data.title}</h3>
+      <p>{a.data.description}</p>
+    </div>
+  </a>
+</article>

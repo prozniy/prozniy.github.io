@@ -1,0 +1,16 @@
+{
+  "dependencies": {
+    "@fontsource/pt-serif": "5.3.0",
+    "astro": "7.4.13",
+    "pagefind": "1.6.0"
+  },
+  "name": "po-krugu",
+  "version": "0.1.0",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "dev": "astro dev --host 127.0.0.1",
+    "build": "astro build && pagefind --site dist",
+    "preview": "astro preview --host 127.0.0.1"
+  }
+}

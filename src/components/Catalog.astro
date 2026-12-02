@@ -1,0 +1,47 @@
+---
+import Card from "./Card.astro";
+import {
+  articles,
+  cycleArticles,
+  cycleCollection,
+  cycleUrl,
+  libraryTopics,
+  themeUrl,
+  link,
+  topics,
+} from "../lib/library";
+
+const all = await articles();
+const available = libraryTopics(all);
+const hasCollection = cycleArticles(all).length > 0;
+---
+
+<section class="catalog" id="catalog" tabindex="-1" aria-labelledby="catalog-heading">
+  <div class="catalog-head">
+    <h2 id="catalog-heading">Каталог статей</h2>
+    {all.length > 0 && <a href={link("articles/")}>Все статьи</a>}
+  </div>
+  <ul class="topic-list">
+    {available.map((id) => (
+      <li>
+        <a class="topic-entry" href={themeUrl(id)}>
+          <strong>{topics[id].name}</strong>
+          <span>{topics[id].description}</span>
+        </a>
+      </li>
+    ))}
+  </ul>
+  {hasCollection && (
+    <p class="collection-link">Подборка <a href={cycleUrl()}>{cycleCollection.title}</a></p>
+  )}
+</section>
+{all.length > 0 && (
+  <section class="starting">
+    <h2>С чего начать</h2>
+    <div class="grid">
+      {all.slice(0, 4).map((article) => (
+        <Card a={article} />
+      ))}
+    </div>
+  </section>
+)}

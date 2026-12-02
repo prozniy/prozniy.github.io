@@ -1,0 +1,17 @@
+---
+import Page from "../layouts/Page.astro";
+import { link } from "../lib/library";
+---
+
+<Page
+  title="Страница не найдена"
+  description="Перейдите в каталог статей."
+  noindex
+>
+  <div class="subhead">
+    <h1>Страница не найдена</h1>
+    <p>
+      <a href={link("#catalog")}>Открыть каталог статей</a>
+    </p>
+  </div>
+</Page>

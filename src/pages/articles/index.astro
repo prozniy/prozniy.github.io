@@ -1,0 +1,48 @@
+---
+import Page from "../../layouts/Page.astro";
+import ArticleList from "../../components/ArticleList.astro";
+import {
+  articles,
+  libraryTopics,
+  topicArticles,
+  topics,
+  themeUrl,
+  link,
+} from "../../lib/library";
+
+const all = await articles();
+const sections = libraryTopics(all).map((id) => ({
+  id,
+  entries: topicArticles(all, id),
+}));
+---
+
+<Page
+  title="Все статьи"
+  description="Полный список статей базы знаний Ивана Колесникова по темам."
+>
+  <header class="subhead">
+    <a class="crumb" href={link("#catalog")}>
+      Каталог статей
+    </a>
+    <h1>Все статьи</h1>
+    {sections.length > 1 && (
+      <nav class="topic-nav" aria-label="Разделы списка">
+        {sections.map(({ id }) => (
+          <a href={"#" + id}>{topics[id].name}</a>
+        ))}
+      </nav>
+    )}
+  </header>
+  {sections.map(({ id, entries }) => (
+    <section class="article-index" id={id}>
+      <h2>
+        <a href={themeUrl(id)}>{topics[id].name}</a>
+      </h2>
+      <ArticleList entries={entries} />
+    </section>
+  ))}
+  {sections.length === 0 && (
+    <p class="article-index">Статьи появятся здесь после публикации.</p>
+  )}
+</Page>

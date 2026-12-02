@@ -1,0 +1,19 @@
+---
+import { themeUrl, topics } from "../lib/library";
+import type { TopicId } from "../lib/topics";
+
+const { available, current } = Astro.props as {
+  available: TopicId[];
+  current?: TopicId;
+};
+---
+
+{available.length > 1 && (
+  <nav class="topic-nav" aria-label="Быстрый переход между темами">
+    {available.map((id) => (
+      <a href={themeUrl(id)} aria-current={id === current ? "page" : undefined}>
+        {topics[id].name}
+      </a>
+    ))}
+  </nav>
+)}

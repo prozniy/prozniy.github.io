@@ -1,0 +1,25 @@
+---
+import Page from "../../layouts/Page.astro";
+import ArticleList from "../../components/ArticleList.astro";
+import { articles, cycleArticles, cycleCollection, link } from "../../lib/library";
+
+export async function getStaticPaths() {
+  const entries = cycleArticles(await articles());
+  return entries.length
+    ? [{ params: { collection: cycleCollection.slug }, props: { entries } }]
+    : [];
+}
+const { entries } = Astro.props;
+---
+
+<Page title={cycleCollection.title} description={cycleCollection.description}>
+  <header class="subhead">
+    <a class="crumb" href={link("#catalog")}>Каталог статей</a>
+    <h1>{cycleCollection.title}</h1>
+    <p>{cycleCollection.description}</p>
+  </header>
+  <section class="article-index">
+    <h2>Статьи подборки</h2>
+    <ArticleList entries={entries} />
+  </section>
+</Page>

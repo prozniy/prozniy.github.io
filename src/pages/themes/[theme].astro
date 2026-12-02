@@ -1,0 +1,42 @@
+---
+import Page from "../../layouts/Page.astro";
+import ArticleList from "../../components/ArticleList.astro";
+import TopicNav from "../../components/TopicNav.astro";
+import {
+  articles,
+  libraryTopics,
+  topicArticles,
+  topics,
+  link,
+} from "../../lib/library";
+
+export async function getStaticPaths() {
+  const all = await articles();
+  const available = libraryTopics(all);
+  return available.map((theme) => ({
+    params: { theme },
+    props: {
+      topic: topics[theme],
+      available,
+      primary: topicArticles(all, theme),
+    },
+  }));
+}
+const { topic, available, primary } = Astro.props;
+const theme = Astro.params.theme as (typeof available)[number];
+---
+
+<Page title={topic.name} description={topic.description}>
+  <header class="subhead">
+    <a class="crumb" href={link("#catalog")}>
+      Каталог статей
+    </a>
+    <h1>{topic.name}</h1>
+    <p>{topic.description}</p>
+    <TopicNav available={available} current={theme} />
+  </header>
+  <section class="article-index">
+    <h2>Статьи по теме</h2>
+    <ArticleList entries={primary} />
+  </section>
+</Page>
