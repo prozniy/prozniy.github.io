@@ -21,7 +21,7 @@ jobs:
         with:
           node-version: '24'
           cache: npm
-      - uses: actions/configure-pages@v5
+      - uses: actions/configure-pages@v6
         id: pages
       - name: Install dependencies
         run: npm ci
@@ -41,7 +41,7 @@ jobs:
             echo "::error::No approved article pages were built."
             exit 1
           fi
-      - uses: actions/upload-pages-artifact@v4
+      - uses: actions/upload-pages-artifact@v5
         with:
           path: dist
   deploy:
