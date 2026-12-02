@@ -32,13 +32,18 @@ jobs:
           PUBLICATION: '1'
           SITE_URL: ${{ steps.pages.outputs.base_url }}
           PUBLIC_METRIKA_ID: ${{ vars.PUBLIC_METRIKA_ID }}
-      - name: Verify that the site contains approved articles
+      - name: Verify articles in the Russian search index
         shell: bash
         run: |
           shopt -s nullglob
           articles=(dist/articles/*/index.html)
           if (( ${#articles[@]} == 0 )); then
             echo "::error::No approved article pages were built."
+            exit 1
+          fi
+          indexed=$(node -p "require('./dist/pagefind/pagefind-entry.json').languages.ru?.page_count ?? 0")
+          if (( indexed != ${#articles[@]} )); then
+            echo "::error::Built ${#articles[@]} article pages but indexed $indexed in Russian."
             exit 1
           fi
       - uses: actions/upload-pages-artifact@v5

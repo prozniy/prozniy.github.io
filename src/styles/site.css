@@ -37,6 +37,7 @@ main:focus {
 .wrap {
   width: min(1240px, calc(100% - clamp(2.4rem, 9vw, 9rem)));
   margin-inline: auto;
+  overflow-wrap: anywhere;
 }
 a {
   color: inherit;
@@ -76,6 +77,7 @@ h2 {
 .top {
   min-height: 80px;
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: 1rem;
@@ -83,6 +85,7 @@ h2 {
 }
 .brand {
   display: flex;
+  max-width: 100%;
   align-items: center;
   gap: 0.65rem;
   text-decoration: none;
@@ -234,6 +237,7 @@ h2 {
 }
 .meta {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 0.8rem;
   font-size: 0.8rem;
@@ -483,10 +487,12 @@ mark {
 }
 @media (max-width: 580px) {
   .wrap {
-    width: calc(100% - 2.25rem);
+    width: calc(100% - min(2.25rem, 10vw));
   }
   .top {
     min-height: 66px;
+    padding-block: 0.35rem;
+    row-gap: 0;
   }
   .brand {
     gap: 0.48rem;
@@ -507,7 +513,7 @@ mark {
     gap: 0.6rem;
   }
   .cover {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
     padding: 1.7rem 0 1.3rem;
     gap: 1.35rem;
   }
@@ -522,7 +528,7 @@ mark {
     object-fit: cover;
   }
   .grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
   .catalog,
   .related {
@@ -578,7 +584,6 @@ mark {
   }
 }
 
-.brand b,
 .top nav a {
   white-space: nowrap;
 }

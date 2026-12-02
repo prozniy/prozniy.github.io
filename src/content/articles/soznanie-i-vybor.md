@@ -4,7 +4,7 @@ description: "Как связаны сознание и принятие реш�
 searchTitle: "Как сознание объясняет решения — 10 бит в секунду"
 topic: "resheniya"
 contexts: ["Работа"]
-related: ["intellekt-i-zashchita", "smeshchennaya-aktivnost"]
+related: ["intellekt-i-zashchita", "tsel-i-labirint"]
 art: "otnosheniya"
 order: 2
 topicOrder: 1

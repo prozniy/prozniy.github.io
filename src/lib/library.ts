@@ -66,7 +66,7 @@ export function related(current: Article, all: Article[]) {
 export const cycleCollection = {
   slug: "pochemu-my-hodim-po-krugu",
   title: "Почему мы ходим по кругу",
-  description: "Как распознать знакомую ситуацию, когда важное дело снова уступает место подготовке и размышлениям.",
+  description: "Почему мы берёмся за второстепенное, находим этому объяснение и снова пробуем способ, который уже подвёл.",
   articles: [
     "smeshchennaya-aktivnost",
     "intellekt-i-zashchita",

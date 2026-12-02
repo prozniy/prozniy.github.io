@@ -15,7 +15,7 @@ const canSearch = (await articles()).length > 0;
     {canSearch ? (
       <>
         <form role="search" action={link("search/")} hidden>
-          <label for="q">Слово или фраза из статьи</label>
+          <label for="q">Тема, слово или фраза</label>
           <div class="field">
             <input
               type="search"

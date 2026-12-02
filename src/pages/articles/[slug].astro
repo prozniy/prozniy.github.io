@@ -28,7 +28,7 @@ const articleAddress = new URL(articleUrl(a), Astro.site).href;
 const topicName = topics[a.data.topic].name;
 const topicPath = themeUrl(a.data.topic);
 const trail = [
-  { name: "Каталог статей", path: link("articles/") },
+  { name: "Все статьи", path: link("articles/") },
   { name: topicName, path: topicPath },
   { name: a.data.title, path: articleUrl(a) },
 ];
@@ -68,16 +68,16 @@ const schema = {
   schema={schema}
 >
   <article class="reading" data-pagefind-body>
-    <header class="storyhead">
+    <header class="storyhead" data-summary={desc} data-pagefind-index-attrs="data-summary">
       <nav class="breadcrumb" aria-label="Путь к статье" data-pagefind-ignore>
-        <a href={link("articles/")}>Каталог</a>
-        <span>/</span>
+        <a href={link("articles/")}>Все статьи</a>
+        <span aria-hidden="true">/</span>
         <a href={topicPath}>{topicName}</a>
       </nav>
       <h1 data-pagefind-meta="title">{a.data.title}</h1>
       <div class="byline" data-pagefind-ignore>
         {author}
-        <span>·</span>
+        <span aria-hidden="true">·</span>
         {readingTime(a)}
       </div>
     </header>
