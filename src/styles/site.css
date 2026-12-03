@@ -177,13 +177,6 @@ h2 {
   line-height: 1.55;
   text-wrap: pretty;
 }
-.cover-context {
-  display: block;
-  margin-top: 0.45rem;
-  color: var(--mute);
-  font: 400 1.04em/1.35 var(--serif);
-  text-wrap: balance;
-}
 .plate img {
   width: 100%;
   height: auto;
@@ -294,6 +287,9 @@ h2 {
 .subhead h1,
 .search-page h1 {
   margin: 0.8rem 0 1.1rem;
+}
+.subhead h1:last-child {
+  margin-bottom: 0;
 }
 .subhead p {
   max-width: 55ch;
@@ -670,7 +666,7 @@ a.topic-entry:focus-visible strong {
   margin-top: clamp(2.4rem, 5vw, 4.5rem);
 }
 .starting h2,
-.article-index h2 {
+.article-index > h2 {
   margin-bottom: 1.25rem;
 }
 .topic-nav {
@@ -686,10 +682,6 @@ a.topic-entry:focus-visible strong {
   padding: 0.35rem 0;
   font-size: 0.91rem;
 }
-.topic-nav a[aria-current] {
-  color: var(--red);
-  font-weight: 600;
-}
 .article-index {
   max-width: 880px;
   padding-top: clamp(1.6rem, 4vw, 2.8rem);
@@ -697,7 +689,7 @@ a.topic-entry:focus-visible strong {
 .article-index + .article-index {
   margin-top: 1rem;
 }
-.article-index h2 {
+.article-index > h2 {
   font-size: clamp(1.7rem, 3vw, 2.55rem);
 }
 .article-list {
@@ -709,10 +701,10 @@ a.topic-entry:focus-visible strong {
   padding: 1.05rem 0;
   text-decoration: none;
 }
-.article-list a:hover h3 {
+.article-list a:is(:hover, :focus-visible) .article-list-title {
   text-decoration: underline;
 }
-.article-list h3 {
+.article-list-title {
   font-size: clamp(1.25rem, 2.2vw, 1.75rem);
   line-height: 1.24;
 }

@@ -26,20 +26,13 @@ const sections = libraryTopics(all).map((id) => ({
       Каталог статей
     </a>
     <h1>Все статьи</h1>
-    {sections.length > 1 && (
-      <nav class="topic-nav" aria-label="Разделы списка">
-        {sections.map(({ id }) => (
-          <a href={"#" + id}>{topics[id].name}</a>
-        ))}
-      </nav>
-    )}
   </header>
   {sections.map(({ id, entries }) => (
     <section class="article-index" id={id}>
       <h2>
         <a href={themeUrl(id)}>{topics[id].name}</a>
       </h2>
-      <ArticleList entries={entries} />
+      <ArticleList entries={entries} titleTag="h3" />
     </section>
   ))}
   {sections.length === 0 && (

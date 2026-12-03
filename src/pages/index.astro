@@ -1,7 +1,7 @@
 ---
 import Page from "../layouts/Page.astro";
 import Catalog from "../components/Catalog.astro";
-import { author, brand, intro, lifeContext, link, mainTitle, subtitle, titleContinuation } from "../lib/library";
+import { author, brand, link, mainTitle, subtitle, titleContinuation } from "../lib/library";
 ---
 
 <Page
@@ -18,7 +18,7 @@ import { author, brand, intro, lifeContext, link, mainTitle, subtitle, titleCont
   <section class="cover">
     <div class="cover-copy">
       <h1>{mainTitle} <span class="cover-continuation">{titleContinuation}</span></h1>
-      <p class="cover-intro">{intro.replace("и что", "и\u00a0что")} <span class="cover-context">{lifeContext.replace("в работе", "в\u00a0работе").replace("и повседневной", "и\u00a0повседневной")}</span></p>
+      <p class="cover-intro">{subtitle.replace("и что", "и\u00a0что")}</p>
       <a class="read-link" href="#catalog">
         Перейти к статьям
       </a>

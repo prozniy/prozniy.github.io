@@ -1,13 +1,16 @@
 ---
 import { articleUrl, readingTime, type Article } from "../lib/library";
-const { entries } = Astro.props as { entries: Article[] };
+const { entries, titleTag: Title = "h2" } = Astro.props as {
+  entries: Article[];
+  titleTag?: "h2" | "h3";
+};
 ---
 
 <ul class="article-list">
   {entries.map((article) => (
     <li>
       <a href={articleUrl(article)}>
-        <h3>{article.data.title}</h3>
+        <Title class="article-list-title">{article.data.title}</Title>
         <p>{article.data.description}</p>
         <span class="meta">{readingTime(article)}</span>
       </a>

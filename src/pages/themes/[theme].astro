@@ -17,13 +17,12 @@ export async function getStaticPaths() {
     params: { theme },
     props: {
       topic: topics[theme],
-      available,
+      otherTopics: available.filter((id) => id !== theme),
       primary: topicArticles(all, theme),
     },
   }));
 }
-const { topic, available, primary } = Astro.props;
-const theme = Astro.params.theme as (typeof available)[number];
+const { topic, otherTopics, primary } = Astro.props;
 ---
 
 <Page title={topic.name} description={topic.description}>
@@ -33,10 +32,9 @@ const theme = Astro.params.theme as (typeof available)[number];
     </a>
     <h1>{topic.name}</h1>
     <p>{topic.description}</p>
-    <TopicNav available={available} current={theme} />
   </header>
-  <section class="article-index">
-    <h2>Статьи по теме</h2>
+  <div class="article-index">
     <ArticleList entries={primary} />
-  </section>
+    <TopicNav topicsToLink={otherTopics} />
+  </div>
 </Page>
