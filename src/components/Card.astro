@@ -6,11 +6,11 @@ import {
   topics,
   type Article,
 } from "../lib/library";
-const { a } = Astro.props as { a: Article };
+const { a, label } = Astro.props as { a: Article; label?: string };
 ---
 
 <article class="card">
-  <a href={articleUrl(a)}>
+  <a href={articleUrl(a)} aria-labelledby={`card-${a.id}`} aria-describedby={label ? `context-${a.id}` : undefined}>
     <img
       width="700"
       height="370"
@@ -20,10 +20,10 @@ const { a } = Astro.props as { a: Article };
     />
     <div class="card-text">
       <div class="meta">
-        <span>{topics[a.data.topic].name}</span>
+        <span id={label ? `context-${a.id}` : undefined}>{label ?? topics[a.data.topic].name}</span>
         <span>{readingTime(a)}</span>
       </div>
-      <h3>{a.data.title}</h3>
+      <h3 id={`card-${a.id}`}>{a.data.title}</h3>
       <p>{a.data.description}</p>
     </div>
   </a>

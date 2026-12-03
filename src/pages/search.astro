@@ -1,7 +1,17 @@
 ---
 import Page from "../layouts/Page.astro";
-import { articles, link } from "../lib/library";
-const canSearch = (await articles()).length > 0;
+import { articles, articleUrl, libraryTopics, link, themeUrl, topicArticles, topics } from "../lib/library";
+const all = await articles();
+const canSearch = all.length > 0;
+const directory = libraryTopics(all).map((id) => ({
+  name: topics[id].name,
+  url: themeUrl(id),
+  entries: topicArticles(all, id).map((a) => ({
+    url: articleUrl(a),
+    title: a.data.title,
+    description: a.data.description,
+  })),
+}));
 ---
 
 <Page
@@ -28,6 +38,7 @@ const canSearch = (await articles()).length > 0;
           </div>
         </form>
         <p id="status" role="status"></p>
+        <nav id="matching-topics" aria-label="Рубрики по запросу" hidden></nav>
         <ol id="results"></ol>
         <noscript>
           Для поиска включите JavaScript или откройте{" "}
@@ -40,12 +51,13 @@ const canSearch = (await articles()).length > 0;
   </section>
   {canSearch && <script
     is:inline
-    define:vars={{ bundle: link("pagefind/pagefind.js"), catalog: link("#catalog") }}
+    define:vars={{ directory, bundle: link("pagefind/pagefind.js"), catalog: link("#catalog") }}
     type="module"
   >
     const input = document.querySelector("#q"),
       status = document.querySelector("#status"),
-      results = document.querySelector("#results");
+      results = document.querySelector("#results"),
+      topicLinks = document.querySelector("#matching-topics");
     let generation = 0;
     let timer;
     let previousSearch = Promise.resolve();
@@ -84,6 +96,21 @@ const canSearch = (await articles()).length > 0;
       }
       return fragment;
     };
+    function renderResults(items) {
+      const rows = items.map((item) => {
+        const li = document.createElement("li");
+        const a = document.createElement("a");
+        const p = document.createElement("p");
+        a.href = item.url;
+        a.textContent = item.title;
+        p.append(item.snippet ?? item.description);
+        li.append(a, p);
+        return li;
+      });
+      results.replaceChildren(...rows);
+      status.textContent = "Найдено статей: " + rows.length;
+    }
+
     function run() {
       const current = ++generation;
       const query = input.value.trim();
@@ -92,12 +119,26 @@ const canSearch = (await articles()).length > 0;
       else addr.searchParams.delete("q");
       history.replaceState(null, "", addr);
       results.replaceChildren();
+      topicLinks.replaceChildren();
+      topicLinks.hidden = true;
 
       const terms = words(query);
       if (!terms.length) {
         status.textContent = query ? "Введите слово или фразу из статьи." : "";
         return;
       }
+      const matchedTopics = directory.filter(({ name }) => {
+        const topicWords = words(name);
+        return terms.some((term) => term.length >= 3) && terms.every((term) => topicWords.includes(term));
+      });
+      const topicEntries = matchedTopics.flatMap((topic) => topic.entries);
+      for (const topic of matchedTopics) {
+        const a = document.createElement("a");
+        a.href = topic.url;
+        a.textContent = "Рубрика «" + topic.name + "»";
+        topicLinks.append(a);
+      }
+      topicLinks.hidden = !matchedTopics.length;
       status.textContent = "Ищем…";
 
       // Pagefind reuses result fragments. Finish reading one query before starting the next.
@@ -111,26 +152,21 @@ const canSearch = (await articles()).length > 0;
           const hits = await Promise.all(answer.results.map((item) => item.data()));
           if (current !== generation) return;
 
-          const items = hits
-            .map((hit) => ({ ...hit, snippet: renderExcerpt(hit.excerpt) }))
-            .filter((hit) => matchesQuery(hit.snippet, terms));
-          if (!items.length) {
-            showCatalog("Совпадений нет. Попробуйте другое слово.");
-            return;
+          const combined = new Map(topicEntries.map((item) => [item.url, item]));
+          for (const hit of hits) {
+            const snippet = renderExcerpt(hit.excerpt);
+            if (!matchesQuery(snippet, terms)) continue;
+            const path = new URL(hit.url, location.href).pathname;
+            combined.set(path, { url: hit.url, title: hit.meta.title, snippet });
           }
-          status.textContent = "Найдено статей: " + items.length;
-          for (const hit of items) {
-            const li = document.createElement("li");
-            const a = document.createElement("a");
-            const p = document.createElement("p");
-            a.href = hit.url;
-            a.textContent = hit.meta.title;
-            p.append(hit.snippet);
-            li.append(a, p);
-            results.append(li);
-          }
+          if (combined.size) renderResults([...combined.values()]);
+          else showCatalog("Совпадений нет. Попробуйте другое слово.");
         } catch {
-          if (current === generation) {
+          if (current !== generation) return;
+          if (topicEntries.length) {
+            renderResults(topicEntries);
+            status.textContent = "Показаны статьи по теме. Полнотекстовый поиск временно недоступен.";
+          } else {
             showCatalog("Поиск пока недоступен. Попробуйте ещё раз.");
           }
         }

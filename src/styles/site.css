@@ -435,6 +435,15 @@ h2 {
   margin-top: 1rem;
   color: var(--mute);
 }
+#matching-topics:not([hidden]) {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1rem;
+  margin-top: 0.75rem;
+}
+#matching-topics a {
+  padding-block: 0.35rem;
+}
 #results {
   list-style: none;
   padding: 0;
@@ -453,9 +462,13 @@ mark {
   background: #f4dbab;
   color: inherit;
 }
-@media (max-width: 760px) {
+@media (width < 1024px) {
   .reader-grid {
     display: block;
+  }
+  .reader-grid > * {
+    max-width: 650px;
+    margin-inline: auto;
   }
   .toc {
     position: static;
@@ -464,6 +477,8 @@ mark {
     padding-bottom: 0.8rem;
     margin-bottom: 1.3rem;
   }
+}
+@media (max-width: 760px) {
   .cover {
     grid-template-columns: minmax(0, 1.56fr) minmax(0, 1fr);
     gap: 4%;
@@ -555,6 +570,10 @@ mark {
   }
 }
 @media (max-width: 360px) {
+  .storyhead h1 {
+    font-size: 2rem;
+    letter-spacing: -0.035em;
+  }
   .top {
     gap: 0.4rem;
   }
@@ -705,6 +724,7 @@ a.topic-entry:focus-visible strong {
   text-decoration: underline;
 }
 .article-list-title {
+  letter-spacing: -0.02em;
   font-size: clamp(1.25rem, 2.2vw, 1.75rem);
   line-height: 1.24;
 }

@@ -5,6 +5,8 @@ import Card from "../../components/Card.astro";
 import {
   articles,
   related,
+  cycleArticles,
+  cycleCollection,
   author,
   link,
   topics,
@@ -22,7 +24,19 @@ export async function getStaticPaths() {
 const { a } = Astro.props;
 const { Content, headings } = await render(a);
 const toc = headings.filter((h) => h.depth >= 2 && h.depth <= 3);
-const next = related(a, await articles());
+const all = await articles();
+const sequence = cycleArticles(all);
+const position = sequence.findIndex((entry) => entry.id === a.id);
+const following = position >= 0 ? sequence[position + 1] : undefined;
+const recommendations = related(a, all);
+const next = following
+  ? [following, ...recommendations.filter((entry) => entry.id !== following.id)].slice(0, 2)
+  : recommendations;
+
+const displayTitle = a.data.title.replace(
+  /(\d) +(?=(?:бит(?:а|ов)?|миллион(?:а|ов)?|секунд(?:а|ы)?)(?!\p{L}))/gu,
+  "$1\u00a0",
+);
 const desc = a.data.description;
 const articleAddress = new URL(articleUrl(a), Astro.site).href;
 const topicName = topics[a.data.topic].name;
@@ -74,7 +88,7 @@ const schema = {
         <span aria-hidden="true">/</span>
         <a href={topicPath}>{topicName}</a>
       </nav>
-      <h1 data-pagefind-meta="title">{a.data.title}</h1>
+      <h1 data-title={a.data.title} data-pagefind-meta="title[data-title]">{displayTitle}</h1>
       <div class="byline" data-pagefind-ignore>
         {author}
         <span aria-hidden="true">·</span>
@@ -112,13 +126,22 @@ const schema = {
       <h2>Читать дальше</h2>
       <div class="grid">
         {next.map((item) => (
-          <Card a={item} />
+          <Card a={item} label={item.id === following?.id ? `Дальше в подборке «${cycleCollection.title}»` : undefined} />
         ))}
       </div>
     </section>
   )}
   <script>
     const toc = document.querySelector<HTMLDetailsElement>(".toc");
-    if (toc && window.matchMedia("(min-width: 761px)").matches) toc.open = true;
+    if (toc) {
+      const wide = window.matchMedia("(min-width: 1024px)");
+      const applyLayout = () => { toc.open = wide.matches; };
+      applyLayout();
+      wide.addEventListener("change", applyLayout);
+      // A reader who uses the disclosure now controls it across rotations.
+      toc.querySelector("summary")?.addEventListener("click", () => {
+        wide.removeEventListener("change", applyLayout);
+      }, { once: true });
+    }
   </script>
 </Page>

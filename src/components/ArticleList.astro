@@ -9,8 +9,8 @@ const { entries, titleTag: Title = "h2" } = Astro.props as {
 <ul class="article-list">
   {entries.map((article) => (
     <li>
-      <a href={articleUrl(article)}>
-        <Title class="article-list-title">{article.data.title}</Title>
+      <a href={articleUrl(article)} aria-labelledby={`entry-${article.id}`}>
+        <Title id={`entry-${article.id}`} class="article-list-title">{article.data.title}</Title>
         <p>{article.data.description}</p>
         <span class="meta">{readingTime(article)}</span>
       </a>
