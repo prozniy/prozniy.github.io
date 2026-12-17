@@ -9,6 +9,11 @@ const articles = defineCollection({
     title: z.string().min(1),
     description: z.string().min(1),
     searchTitle: z.string().min(1).optional(),
+    share: z.object({
+      title: z.string().min(1),
+      description: z.string().min(1),
+      alt: z.string().min(1),
+    }).optional(),
     order: z.number().int().positive(),
     topic: z.enum(topicIds as [TopicId, ...TopicId[]]),
     contexts: z.array(z.string().min(1)).optional(),

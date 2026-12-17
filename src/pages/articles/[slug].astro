@@ -76,6 +76,7 @@ const schema = {
 <Page
   title={a.data.title}
   searchTitle={a.data.searchTitle}
+  share={a.data.share && { ...a.data.share, path: "share/" + a.id + ".jpg" }}
   description={desc}
   image={a.data.art}
   kind="article"
