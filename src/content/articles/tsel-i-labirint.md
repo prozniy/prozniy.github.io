@@ -4,7 +4,7 @@ description: "Почему жёсткая цель может мешать на�
 searchTitle: "Почему мы ставим цели и не достигаем их"
 topic: "tsel-i-vybor"
 contexts: ["Работа"]
-related: ["smeshchennaya-aktivnost", "soznanie-i-vybor"]
+related: ["yad-sily-voli", "smeshchennaya-aktivnost"]
 art: "vybor"
 order: 1
 topicOrder: 1

@@ -4,7 +4,7 @@ description: "Почему привычный способ справиться 
 searchTitle: "Почему попытка решить проблему её поддерживает"
 topic: "prokrastinatsiya"
 contexts: ["Повседневная жизнь", "Работа"]
-related: ["smeshchennaya-aktivnost", "intellekt-i-zashchita"]
+related: ["dofaminovoe-razocharovanie", "smeshchennaya-aktivnost"]
 art: "petlya"
 order: 5
 topicOrder: 2
